@@ -11,12 +11,15 @@ export default function PaymentPage() {
   const location = useLocation();
 
   const {
-    itemName,
-    type,
-    formData,
-    price,
-    participantType
-  } = location.state || {};
+  itemName,
+  type,
+  formData,
+  price,
+  participantType,
+  duration,
+  internshipId,
+  planId
+} = location.state || {};
 
   const [paymentScreenshot, setPaymentScreenshot] =
     useState<File | null>(null);
@@ -52,8 +55,11 @@ export default function PaymentPage() {
           registration_date: new Date().toISOString(),
         };
       } else if (type === 'internship') {
-        const [internshipType, internshipDuration] =
-    itemName.split(' — ');
+        const internshipType = itemName.includes('Training')
+  ? 'Training Based'
+  : 'Project Based';
+
+const internshipDuration = duration;
 
   payload = {
     full_name: formData.full_name,
