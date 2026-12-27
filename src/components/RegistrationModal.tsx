@@ -3,15 +3,20 @@ import { useTheme } from '../context/ThemeContext';
 import { X, CheckCircle, ChevronDown } from 'lucide-react';type ModalType = 'course' | 'internship' | 'event';
 import { useNavigate } from 'react-router-dom';
 interface RegistrationModalProps {
-
-type: ModalType;
-
-itemName: string;
-
-price?: number;
-
-onClose: () => void;
-
+  type: ModalType;
+  itemName?: string;
+  price?: number;
+  item?: {
+    id?: number | string;
+    plan_id?: number | string;
+    title?: string;
+    duration?: string;
+    price?: number;
+    team_price?: number;
+    team_size?: number | string;
+    domains?: string[] | null;
+  };
+  onClose: () => void;
 }
 interface Field {
   id: string;
@@ -51,7 +56,14 @@ const internshipFields: Field[] = [
   ],
 },
 ];
-export default function RegistrationModal({ type, itemName, onClose }: RegistrationModalProps) {
+export default function RegistrationModal({
+  type,
+  itemName: itemNameProp,
+  item,
+  onClose
+}: RegistrationModalProps) {
+
+  const itemName = itemNameProp ?? item?.title ?? '';
   const { theme } = useTheme();
   const isDark = theme === 'dark';
   const fields =
@@ -65,67 +77,13 @@ export default function RegistrationModal({ type, itemName, onClose }: Registrat
   const [error] = useState('');
   const navigate = useNavigate();
   const getInternshipPrice = () => {
+  if (type !== 'internship') return 1499;
 
-if (type !== 'internship')
+  if (participantType === 'Team of 5') {
+    return item?.team_price ?? 0;
+  }
 
-return 1499;
-
-const isTraining = itemName.includes('Training');
-
-const isProject = itemName.includes('Project');
-
-const is15Days = itemName.includes('15 Days');
-
-const is1Month = itemName.includes('1 Month');
-
-const is2Months = itemName.includes('2 Months');
-
-if (isTraining) {
-
-if (is15Days)
-
-return participantType === 'Team of 5'
-
-? 1199
-
-: 299;
-
-if (is1Month)
-
-return participantType === 'Team of 5'
-
-? 1999
-
-: 499;
-
-if (is2Months)
-
-return participantType === 'Team of 5'
-
-? 2499
-
-: 599;
-
-}
-
-if (isProject) {
-
-if (is15Days)
-
-return 199;
-
-if (is1Month)
-
-return 299;
-
-if (is2Months)
-
-return 399;
-
-}
-
-return 0;
-
+  return item?.price ?? 0;
 };
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [participantType, setParticipantType] = useState('');
@@ -408,7 +366,7 @@ Individual
 
 </option>
 
-{itemName.includes('Training') && (
+{(itemName.includes('Training') || item?.team_price != null) && (
 
 <option value="Team of 5">
 
@@ -444,14 +402,17 @@ Team of 5
     }
 
     navigate('/payment', {
-      state: {
-        type,
-        itemName,
-        formData,
-        participantType,
-        price: getInternshipPrice()
-      }
-    });
+  state: {
+    type,
+    itemName,
+    formData,
+    participantType,
+    price: getInternshipPrice(),
+    duration: item?.duration,
+    internshipId: item?.id,
+    planId: item?.plan_id
+  }
+});
 
     onClose();
   }}
