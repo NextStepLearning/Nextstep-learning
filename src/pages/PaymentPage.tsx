@@ -40,6 +40,7 @@ export default function PaymentPage() {
         table = 'course_registrations';
       } else if (type === 'internship') {
         table = 'internship_registrations';
+        
       } else {
         table = itemName.includes('Webinar')
           ? 'webinar_registrations'
@@ -61,7 +62,7 @@ export default function PaymentPage() {
 
 const internshipDuration = duration;
 
-  payload = {
+    payload = {
     full_name: formData.full_name,
     email: formData.email,
     mobile: formData.phone,
@@ -69,12 +70,22 @@ const internshipDuration = duration;
     department: formData.department,
     year: formData.year,
     domain: formData.domain,
+
     internship_name: itemName,
+    internship_title: itemName,
     internship_type: internshipType,
-    internship_duration: internshipDuration,
-    participation_type: participantType,
+    internship_duration: duration || null,
+
+    internship_id: internshipId ?? null,
+    internship_plan_id: planId ?? null,
+
+    participation_type: participantType || 'Individual',
+    payment_status: 'Pending',
+    status: 'Pending',
+
     registration_date: new Date().toISOString(),
   };
+
       } else if (table === 'webinar_registrations') {
         payload = {
           ...formData,
@@ -122,17 +133,23 @@ const internshipDuration = duration;
       // Handle email failure separately
       try {
         await sendRegistrationMail({
-          full_name: formData?.full_name,
-          email: formData?.email,
-          mobile: formData?.phone,
-          college_name: formData?.college_name,
-          department: formData?.department,
-          year: formData?.year,
-          program: itemName,
-          type: type,
-          participant_type: participantType || 'Individual',
-          price: price
-        });
+  full_name: formData.full_name,
+  email: formData.email,
+  mobile: formData.phone,
+  college_name: formData.college_name,
+  department: formData.department,
+  year: formData.year,
+  domain: formData.domain,
+
+  programName: itemName,
+  itemName: itemName,
+  type: type,
+
+  participationType: participantType || 'Individual',
+  duration: duration,
+  price: String(price ?? 0),
+  screenshotUrl: screenshotUrl,
+});
       } catch (mailError) {
         console.error('Confirmation email failed:', mailError);
       }
