@@ -244,7 +244,65 @@ type === 'course'
                   {field.type === 'select' ? (
 
 <div className="relative">
+{type === 'internship' && participantType === 'Team of 5' && (
+  <div className="space-y-4">
 
+    <h3 className="text-lg font-bold text-brand-purple">
+      Team Details
+    </h3>
+
+    <label className="block text-sm font-semibold">
+      Team Name *
+    </label>
+
+    <input
+      type="text"
+      placeholder="Enter your team name"
+      value={teamName}
+      onChange={e => setTeamName(e.target.value)}
+      className="w-full px-4 py-3 rounded-xl border bg-[#0D1426] text-white"
+    />
+
+    {teamMembers.map((member, index) => (
+      <div
+        key={index}
+        className="border rounded-xl p-4 space-y-3"
+      >
+        <h4 className="font-bold text-brand-purple">
+          Member {index + 2}
+        </h4>
+
+        {([
+          ['full_name', 'Full Name'],
+          ['email', 'Email'],
+          ['phone', 'Phone Number'],
+          ['college_name', 'College Name'],
+          ['department', 'Department'],
+          ['year', 'Year of Study']
+        ] as const).map(([field, label]) => (
+          <input
+            key={field}
+            type={field === 'email' ? 'email' : 'text'}
+            placeholder={label}
+            value={member[field]}
+            onChange={e => {
+              const value = field === 'phone'
+                ? e.target.value.replace(/\D/g, '').slice(0, 10)
+                : e.target.value;
+
+              setTeamMembers(previous =>
+                previous.map((m, i) =>
+                  i === index ? { ...m, [field]: value } : m
+                )
+              );
+            }}
+            className="w-full px-4 py-3 rounded-xl border bg-[#0D1426] text-white"
+          />
+        ))}
+      </div>
+    ))}
+  </div>
+)}
   <button
 
     type="button"
