@@ -106,18 +106,24 @@ export default function InternshipRegistrationManager() {
 
       <div className="space-y-4">
         {filteredRegistrations.map((reg: any) => {
-          const isTeam = reg.participation_type === 'Team';
-          let members = [];
-          if (Array.isArray(reg.team_members)) {
-            members = reg.team_members;
-          } else if (typeof reg.team_members === 'string' && reg.team_members.trim()) {
-            try {
-              members = JSON.parse(reg.team_members);
-            } catch (e) {
-              console.error('Failed to parse team_members JSON string:', e);
-            }
-          }
-          const currentStatus = reg.status || 'pending';
+          const isTeam = ['team', 'team of 5'].includes(
+  (reg.participation_type || '').trim().toLowerCase()
+);
+          let members: any[] = [];
+
+if (Array.isArray(reg.team_members)) {
+  members = reg.team_members;
+} else if (typeof reg.team_members === 'string') {
+  try {
+    const parsed = JSON.parse(reg.team_members);
+    members = Array.isArray(parsed) ? parsed : [];
+  } catch {
+    members = [];
+  }
+}
+          const currentStatus = (reg.status || 'pending')
+  .trim()
+  .toLowerCase();
           
           return (
             <div
