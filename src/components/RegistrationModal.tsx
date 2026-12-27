@@ -87,6 +87,80 @@ export default function RegistrationModal({
 };
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [participantType, setParticipantType] = useState('');
+  const [teamName, setTeamName] = useState('');
+
+const [teamMembers, setTeamMembers] = useState(
+  Array.from({ length: 4 }, () => ({
+    full_name: '',
+    email: '',
+    phone: '',
+    college_name: '',
+    department: '',
+    year: '',
+  }))
+);
+  {type === 'internship' && participantType === 'Team of 5' && (
+  <div className="space-y-4">
+
+    <h3 className="font-bold text-brand-purple">
+      Team Details
+    </h3>
+
+    <input
+      required
+      placeholder="Team Name"
+      value={teamName}
+      onChange={e => setTeamName(e.target.value)}
+      className="w-full p-3 rounded-xl border"
+    />
+
+    <p className="text-sm opacity-70">
+      Your entered details will be used as Team Leader details.
+    </p>
+
+    {teamMembers.map((member, index) => (
+      <div
+        key={index}
+        className="border rounded-xl p-4 space-y-3"
+      >
+        <h4 className="font-semibold text-brand-purple">
+          Member {index + 2}
+        </h4>
+
+        {[
+          ['full_name', 'Full Name'],
+          ['email', 'Email Address'],
+          ['phone', 'Phone Number'],
+          ['college_name', 'College Name'],
+          ['department', 'Department'],
+          ['year', 'Year of Study'],
+        ].map(([field, label]) => (
+          <input
+            key={field}
+            required
+            placeholder={label}
+            value={member[field as keyof typeof member]}
+            onChange={e => {
+              const value = field === 'phone'
+                ? e.target.value.replace(/\D/g, '').slice(0, 10)
+                : e.target.value;
+
+              setTeamMembers(previous =>
+                previous.map((m, i) =>
+                  i === index
+                    ? { ...m, [field]: value }
+                    : m
+                )
+              );
+            }}
+            className="w-full p-3 rounded-xl border"
+          />
+        ))}
+      </div>
+    ))}
+
+  </div>
+)}
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={onClose}>
       {/* Backdrop */}
@@ -400,8 +474,24 @@ Team of 5
       alert('Please select Individual or Team of 5');
       return;
     }
+    if (type === 'internship' && participantType === 'Team of 5') {
 
-    navigate('/payment', {
+  if (!teamName.trim()) {
+    alert('Please enter your team name');
+    return;
+  }
+
+  const incompleteMember = teamMembers.some(member =>
+    Object.values(member).some(value => !value.trim())
+    || member.phone.length !== 10
+  );
+
+  if (incompleteMember) {
+    alert('Please complete all four team members details.');
+    return;
+  }
+}
+   navigate('/payment', {
   state: {
     type,
     itemName,
@@ -410,7 +500,19 @@ Team of 5
     price: getInternshipPrice(),
     duration: item?.duration,
     internshipId: item?.id,
-    planId: item?.plan_id
+    planId: item?.plan_id,
+
+    teamName: participantType === 'Team of 5'
+      ? teamName.trim()
+      : null,
+
+    teamMembers: participantType === 'Team of 5'
+      ? teamMembers
+      : [],
+
+    teamSize: participantType === 'Team of 5'
+      ? 5
+      : 1
   }
 });
 
