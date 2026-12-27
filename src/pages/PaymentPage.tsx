@@ -18,7 +18,10 @@ export default function PaymentPage() {
   participantType,
   duration,
   internshipId,
-  planId
+  planId,
+  teamName,
+  teamMembers,
+  teamSize
 } = location.state || {};
 
   const [paymentScreenshot, setPaymentScreenshot] =
@@ -60,32 +63,36 @@ export default function PaymentPage() {
   ? 'Training Based'
   : 'Project Based';
 
-const internshipDuration = duration;
+const isTeam = participantType === 'Team of 5';
 
-    payload = {
-    full_name: formData.full_name,
-    email: formData.email,
-    mobile: formData.phone,
-    college_name: formData.college_name,
-    department: formData.department,
-    year: formData.year,
-    domain: formData.domain,
+payload = {
+  full_name: formData.full_name,
+  email: formData.email,
+  mobile: formData.phone,
+  college_name: formData.college_name,
+  department: formData.department,
+  year: formData.year,
+  domain: formData.domain,
 
-    internship_name: itemName,
-    internship_title: itemName,
-    internship_type: internshipType,
-    internship_duration: duration || null,
+  internship_name: itemName,
+  internship_title: itemName,
+  internship_type: internshipType,
+  internship_duration: duration || null,
 
-    internship_id: internshipId ?? null,
-    internship_plan_id: planId ?? null,
+  internship_id: internshipId ?? null,
+  internship_plan_id: planId ?? null,
 
-    participation_type: participantType || 'Individual',
-    payment_status: 'Pending',
-    status: 'Pending',
+  participation_type: participantType || 'Individual',
 
-    registration_date: new Date().toISOString(),
-  };
+  team_name: isTeam ? teamName : null,
+  team_members: isTeam ? teamMembers : null,
+  team_size: isTeam ? 5 : 1,
 
+  payment_status: 'Pending',
+  status: 'pending',
+
+  registration_date: new Date().toISOString(),
+};
       } else if (table === 'webinar_registrations') {
         payload = {
           ...formData,
